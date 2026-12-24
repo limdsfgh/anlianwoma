@@ -1361,7 +1361,7 @@
 
         <section id="favorite-food">
 
-            <h2>🍚漂亮不能当饭吃🥤</h2>
+            <h2>🍚我喜欢吃什么🥤</h2>
 
             <div class="slider-container">
                 <div class="slider-track">
@@ -1391,15 +1391,7 @@
                         <h3>烤肉</h3>
                     </div>
 
-                    <div class="food-card">
-                        <img src="img/shaoyu.jpeg" alt="烧鱼">
-                        <h3>烧鱼</h3>
-                    </div>
-
-                    <div class="food-card">
-                        <img src="img/xigua.jpeg" alt="西瓜">
-                        <h3>西瓜</h3>
-                    </div>
+                  
 
                 </div>
             </div>
@@ -1839,6 +1831,1264 @@
             init();
         })();
     </script>
+
+
+
+
+<!-- =====================================================
+     3D MONKEY DESKTOP PET
+     Draggable + Edge Snapping + Animations
+     Random Sad Face + Independent MP3 Sound
+===================================================== -->
+
+<style>
+#monkey-widget {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    width: 200px;
+    height: 240px;
+    z-index: 9998;
+
+    pointer-events: auto;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+
+    transition: left 0.45s ease-out;
+}
+
+#monkey-widget canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+}
+
+#monkey-widget.dragging {
+    cursor: grabbing;
+    transition: none;
+}
+
+@media (max-width: 600px) {
+    #monkey-widget {
+        width: 135px;
+        height: 165px;
+    }
+}
+</style>
+
+
+<!-- Monkey Display Area -->
+
+<div id="monkey-widget"></div>
+
+
+<!-- Independent Monkey Sound -->
+
+<audio
+    id="monkeySound"
+    src="duck.mp3"
+    preload="auto">
+</audio>
+
+
+<script type="module">
+
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+
+// =====================================================
+// 1. COLOURS
+// =====================================================
+
+const C = {
+    orange: '#f6ae7c',
+    cream: '#fdecd2',
+    line: '#76604f',
+    eye: '#5e4638',
+    blush: '#fba978',
+    white: '#ffffff',
+    grey: '#9fa3a3',
+    yellow: '#fdeea6'
+};
+
+
+// =====================================================
+// 2. SCENE
+// =====================================================
+
+const widget = document.getElementById('monkey-widget');
+
+const monkeySound = document.getElementById('monkeySound');
+
+monkeySound.volume = 0.8;
+monkeySound.loop = false;
+
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+    15,
+    1,
+    0.1,
+    100
+);
+
+const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: true
+});
+
+renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio || 1, 2)
+);
+
+renderer.setClearColor(0x000000, 0);
+
+widget.appendChild(renderer.domElement);
+
+
+// =====================================================
+// 3. LIGHTING
+// =====================================================
+
+scene.add(
+    new THREE.HemisphereLight(
+        0xffffff,
+        0xf2e6de,
+        2.55
+    )
+);
+
+const sun = new THREE.DirectionalLight(
+    0xffffff,
+    0.8
+);
+
+sun.position.set(3, 4, 5);
+
+scene.add(sun);
+
+
+// =====================================================
+// 4. MONKEY GROUP
+// =====================================================
+
+const monkey = new THREE.Group();
+
+scene.add(monkey);
+
+const mat = color =>
+    new THREE.MeshLambertMaterial({
+        color: color
+    });
+
+const lineMat = new THREE.MeshBasicMaterial({
+    color: C.line,
+    side: THREE.BackSide
+});
+
+
+// =====================================================
+// 5. OBJECT FUNCTION
+// =====================================================
+
+function add(geo, material, x, y, z, edge = 0.035) {
+
+    const mesh = new THREE.Mesh(geo, material);
+
+    mesh.position.set(x, y, z);
+
+    if (edge) {
+
+        geo.computeBoundingBox();
+
+        const size = geo.boundingBox.getSize(
+            new THREE.Vector3()
+        );
+
+        const outline = new THREE.Mesh(
+            geo,
+            lineMat
+        );
+
+        outline.scale.set(
+            1 + 2 * edge / size.x,
+            1 + 2 * edge / size.y,
+            1 + 2 * edge / size.z
+        );
+
+        mesh.add(outline);
+    }
+
+    monkey.add(mesh);
+
+    return mesh;
+}
+
+
+const ellipsoid = (rx, ry, rz) =>
+    new THREE.SphereGeometry(1, 64, 48).scale(
+        rx,
+        ry,
+        rz
+    );
+
+
+// =====================================================
+// 6. FACE SHAPE
+// =====================================================
+
+const face = [
+[271.0,272.9],[265.6,272.8],[260.2,272.7],
+[254.8,272.2],[249.2,271.9],[243.6,271.4],
+[237.7,270.9],[231.7,269.9],[225.7,268.5],
+[219.6,266.7],[213.2,264.9],[207.0,262.3],
+[200.8,259.2],[195.2,255.2],[189.6,250.9],
+[185.3,245.5],[181.4,239.7],[178.8,233.3],
+[177.1,226.5],[176.2,219.6],[176.3,212.7],
+[175.8,206.0],[172.9,199.4],[170.6,192.5],
+[169.1,185.3],[168.9,178.0],[169.7,170.7],
+[171.2,163.6],[173.9,156.8],[177.3,150.3],
+[181.4,144.3],[186.5,139.0],[192.0,134.3],
+[198.0,130.3],[204.7,127.3],[211.4,125.0],
+[218.1,123.2],[225.1,122.5],[232.1,122.8],
+[238.8,123.6],[245.2,125.1],[251.2,127.1],
+[256.9,129.8],[262.1,132.9],[266.8,136.2],
+[271.0,137.3],[275.2,136.2],[279.9,132.9],
+[285.1,129.8],[290.8,127.1],[296.8,125.1],
+[303.2,123.6],[309.9,122.8],[316.9,122.5],
+[323.9,123.2],[330.6,125.0],[337.3,127.3],
+[344.0,130.3],[350.0,134.3],[355.5,139.0],
+[360.6,144.3],[364.7,150.3],[368.1,156.8],
+[370.8,163.6],[372.3,170.7],[373.1,178.0],
+[372.9,185.3],[371.4,192.5],[369.1,199.4],
+[366.2,206.0],[365.7,212.7],[365.8,219.6],
+[364.9,226.5],[363.2,233.3],[360.6,239.7],
+[356.7,245.5],[352.4,250.9],[346.8,255.2],
+[341.2,259.2],[335.0,262.3],[328.8,264.9],
+[322.4,266.7],[316.3,268.5],[310.3,269.9],
+[304.3,270.9],[298.4,271.4],[292.8,271.9],
+[287.2,272.2],[281.8,272.7],[276.4,272.8]
+];
+
+
+// =====================================================
+// 7. FACE DRAWING FUNCTIONS
+// =====================================================
+
+function oval(ctx, x, y, rx, ry, color) {
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+        x, y, rx, ry,
+        0, 0, Math.PI * 2
+    );
+
+    ctx.fillStyle = color;
+    ctx.fill();
+}
+
+
+function curve(ctx, x1, y1, cx, cy, x2, y2, w = 3.5) {
+
+    ctx.beginPath();
+
+    ctx.moveTo(x1, y1);
+
+    ctx.quadraticCurveTo(
+        cx, cy,
+        x2, y2
+    );
+
+    ctx.strokeStyle = C.line;
+    ctx.lineWidth = w;
+    ctx.stroke();
+}
+
+
+// =====================================================
+// 8. NORMAL FACE
+// =====================================================
+
+const cv = document.createElement('canvas');
+
+cv.width = 1164;
+cv.height = 864;
+
+const g = cv.getContext('2d');
+
+g.scale(4, 4);
+g.translate(-127, -72);
+
+g.lineCap = 'round';
+g.lineJoin = 'round';
+
+
+// Orange background
+
+g.fillStyle = C.orange;
+g.fillRect(127, 72, 291, 216);
+
+
+// Cream face
+
+g.beginPath();
+
+face.forEach(([x, y]) => {
+    g.lineTo(x, y);
+});
+
+g.closePath();
+
+g.fillStyle = C.cream;
+g.fill();
+
+g.strokeStyle = C.line;
+g.lineWidth = 4.5;
+g.stroke();
+
+
+// Cheeks
+
+oval(g, 206, 225, 21, 20, C.blush);
+oval(g, 337, 225, 21, 20, C.blush);
+
+
+// Eyes and eyelashes
+
+for (const x of [210, 332]) {
+
+    oval(g, x, 197, 13, 14, C.eye);
+
+    curve(g, x - 7, 186, x - 10, 182, x - 11, 178);
+    curve(g, x, 183, x, 179, x, 175);
+    curve(g, x + 7, 186, x + 10, 182, x + 11, 178);
+}
+
+
+// Nose
+
+oval(g, 271, 202, 9.5, 8.5, C.blush);
+
+
+// Mouth
+
+curve(g, 262, 224, 271, 215, 280, 224, 5.5);
+curve(g, 263, 233, 271, 233, 279, 233, 5.5);
+curve(g, 262, 242, 271, 252, 280, 242, 5.5);
+
+
+// Normal face texture
+
+const faceTex = new THREE.CanvasTexture(cv);
+
+faceTex.colorSpace = THREE.SRGBColorSpace;
+faceTex.anisotropy = 8;
+
+
+// =====================================================
+// 9. SAD FACE
+// =====================================================
+
+const sadCanvas = document.createElement('canvas');
+
+sadCanvas.width = 1164;
+sadCanvas.height = 864;
+
+const sg = sadCanvas.getContext('2d');
+
+sg.scale(4, 4);
+sg.translate(-127, -72);
+
+sg.lineCap = 'round';
+sg.lineJoin = 'round';
+
+
+// Orange background
+
+sg.fillStyle = C.orange;
+sg.fillRect(127, 72, 291, 216);
+
+
+// Cream face
+
+sg.beginPath();
+
+face.forEach(([x, y]) => {
+    sg.lineTo(x, y);
+});
+
+sg.closePath();
+
+sg.fillStyle = C.cream;
+sg.fill();
+
+sg.strokeStyle = C.line;
+sg.lineWidth = 4.5;
+sg.stroke();
+
+
+// Sad cheeks
+
+oval(sg, 206, 225, 21, 20, C.blush);
+oval(sg, 337, 225, 21, 20, C.blush);
+
+
+// Sad eyebrows
+
+sg.strokeStyle = C.line;
+sg.lineWidth = 7;
+
+sg.beginPath();
+sg.moveTo(202, 169);
+sg.quadraticCurveTo(224, 168, 238, 157);
+sg.stroke();
+
+sg.beginPath();
+sg.moveTo(304, 157);
+sg.quadraticCurveTo(318, 168, 340, 169);
+sg.stroke();
+
+
+// Sad eyes
+
+oval(sg, 210, 197, 13, 15, C.eye);
+oval(sg, 332, 197, 13, 15, C.eye);
+
+
+// Blue tears
+
+sg.fillStyle = '#bceaff';
+
+sg.beginPath();
+sg.ellipse(213, 225, 9, 15, 0.3, 0, Math.PI * 2);
+sg.fill();
+
+sg.beginPath();
+sg.ellipse(329, 225, 9, 15, -0.3, 0, Math.PI * 2);
+sg.fill();
+
+
+// Tear outlines
+
+sg.strokeStyle = C.line;
+sg.lineWidth = 3;
+
+sg.beginPath();
+sg.ellipse(213, 225, 9, 15, 0.3, 0, Math.PI * 2);
+sg.stroke();
+
+sg.beginPath();
+sg.ellipse(329, 225, 9, 15, -0.3, 0, Math.PI * 2);
+sg.stroke();
+
+
+// Nose
+
+oval(sg, 271, 202, 9.5, 8.5, C.blush);
+
+
+// Pouting mouth
+
+sg.beginPath();
+
+sg.moveTo(246, 239);
+
+sg.bezierCurveTo(249, 224, 263, 225, 271, 232);
+sg.bezierCurveTo(281, 224, 295, 225, 298, 239);
+sg.bezierCurveTo(302, 252, 287, 253, 278, 247);
+sg.bezierCurveTo(273, 244, 268, 244, 263, 247);
+sg.bezierCurveTo(253, 253, 242, 252, 246, 239);
+
+sg.closePath();
+
+sg.fillStyle = C.cream;
+sg.fill();
+
+sg.strokeStyle = C.line;
+sg.lineWidth = 5;
+sg.stroke();
+
+
+// Sad face texture
+
+const sadFaceTex = new THREE.CanvasTexture(sadCanvas);
+
+sadFaceTex.colorSpace = THREE.SRGBColorSpace;
+sadFaceTex.anisotropy = 8;
+
+
+// =====================================================
+// 10. HEAD
+// =====================================================
+
+const headGeo = ellipsoid(1.42, 1.05, 1.15);
+
+const p = headGeo.attributes.position;
+const uv = headGeo.attributes.uv;
+
+const full = (v, r) =>
+    Math.sign(v) *
+    Math.pow(Math.abs(v / r), 0.9) *
+    r;
+
+
+for (let i = 0; i < p.count; i++) {
+
+    p.setXY(
+        i,
+        full(p.getX(i), 1.42),
+        full(p.getY(i), 1.05)
+    );
+}
+
+headGeo.computeVertexNormals();
+
+
+for (let i = 0; i < p.count; i++) {
+
+    if (p.getZ(i) >= -0.01) {
+
+        uv.setXY(
+            i,
+            p.getX(i) / 2.84 + 0.5,
+            p.getY(i) / 2.1 + 0.5
+        );
+
+    } else {
+
+        uv.setXY(i, 0.01, 0.99);
+    }
+}
+
+
+// Keep head material reference for expression changes
+
+const headMaterial = new THREE.MeshLambertMaterial({
+    map: faceTex
+});
+
+add(
+    headGeo,
+    headMaterial,
+    0, 0, 0,
+    0.045
+);
+
+
+// =====================================================
+// 11. EARS
+// =====================================================
+
+for (const s of [-1, 1]) {
+
+    add(
+        ellipsoid(0.3, 0.31, 0.15),
+        mat(C.cream),
+        s * 1.37,
+        -0.25,
+        -0.55,
+        0.045
+    );
+}
+
+
+// =====================================================
+// 12. FLOWER
+// =====================================================
+
+const flower = new THREE.Group();
+
+flower.position.set(0.71, 0.49, 1.14);
+
+flower.lookAt(1.1, 1.1, 2.5);
+
+monkey.add(flower);
+
+
+const petal = (x, y, r, color, z, edge) => {
+
+    const m = add(
+        ellipsoid(r, r, 0.07),
+        mat(color),
+        x, y, z,
+        edge
+    );
+
+    flower.add(m);
+};
+
+
+for (let i = 0; i < 5; i++) {
+
+    const a =
+        Math.PI / 2 + i * Math.PI * 2 / 5;
+
+    petal(
+        Math.cos(a) * 0.15,
+        Math.sin(a) * 0.15,
+        0.12,
+        C.yellow,
+        0,
+        0.05
+    );
+}
+
+petal(0, 0, 0.13, C.yellow, 0.03, 0);
+petal(0, 0, 0.085, C.blush, 0.08, 0);
+
+
+// =====================================================
+// 13. BODY
+// =====================================================
+
+const cyl = (top, bottom, h) =>
+    new THREE.CylinderGeometry(
+        top, bottom, h, 48
+    ).scale(1, 1, 0.75);
+
+
+// Shirt
+
+add(
+    cyl(0.34, 0.42, 0.4),
+    mat(C.white),
+    0, -1.13, 0
+);
+
+
+// Skirt
+
+add(
+    cyl(0.43, 0.57, 0.36),
+    mat(C.grey),
+    0, -1.47, 0
+);
+
+
+// =====================================================
+// 14. COLLAR AND TIE
+// =====================================================
+
+function flat(points, color, z) {
+
+    const shape = new THREE.Shape(
+        points.map(([x, y]) =>
+            new THREE.Vector2(x, y)
+        )
+    );
+
+    const geo = new THREE.ExtrudeGeometry(
+        shape,
+        {
+            depth: 0.05,
+            bevelEnabled: false
+        }
+    );
+
+    const m = add(
+        geo,
+        mat(color),
+        0, 0, z,
+        0
+    );
+
+    m.add(
+        new THREE.LineSegments(
+            new THREE.EdgesGeometry(geo),
+            new THREE.LineBasicMaterial({
+                color: C.line
+            })
+        )
+    );
+}
+
+
+// Collar
+
+for (const s of [-1, 1]) {
+
+    flat(
+        [
+            [0, -1.04],
+            [s * 0.3, -0.98],
+            [s * 0.25, -1.2]
+        ],
+        C.white,
+        0.33
+    );
+}
+
+
+// Tie
+
+flat(
+    [
+        [-0.07, -1.02],
+        [0.07, -1.02],
+        [0.05, -1.13],
+        [0.11, -1.35],
+        [0, -1.45],
+        [-0.11, -1.35],
+        [-0.05, -1.13]
+    ],
+    C.grey,
+    0.39
+);
+
+
+// =====================================================
+// 15. HANDS AND FEET
+// =====================================================
+
+const arms = {};
+const feet = [];
+
+
+function addToGroup(parent, geo, material, x, y, z, edge = 0.035) {
+
+    const mesh = new THREE.Mesh(geo, material);
+
+    mesh.position.set(x, y, z);
+
+    if (edge) {
+
+        geo.computeBoundingBox();
+
+        const size = geo.boundingBox.getSize(
+            new THREE.Vector3()
+        );
+
+        const outline = new THREE.Mesh(geo, lineMat);
+
+        outline.scale.set(
+            1 + 2 * edge / size.x,
+            1 + 2 * edge / size.y,
+            1 + 2 * edge / size.z
+        );
+
+        mesh.add(outline);
+    }
+
+    parent.add(mesh);
+
+    return mesh;
+}
+
+
+// Movable arms
+
+for (const s of [-1, 1]) {
+
+    const arm = new THREE.Group();
+
+    arm.position.set(
+        s * 0.42,
+        -1.05,
+        0.05
+    );
+
+    monkey.add(arm);
+
+    const baseAngle = s * 0.6;
+
+    const dx = s * 0.15;
+    const dy = -0.15;
+
+    const localX =
+        Math.cos(baseAngle) * dx +
+        Math.sin(baseAngle) * dy;
+
+    const localY =
+        -Math.sin(baseAngle) * dx +
+        Math.cos(baseAngle) * dy;
+
+    addToGroup(
+        arm,
+        ellipsoid(0.17, 0.2, 0.17),
+        mat(C.orange),
+        localX,
+        localY,
+        0,
+        0.035
+    );
+
+    arm.rotation.z = baseAngle;
+
+    arms[s] = arm;
+
+
+    // Feet
+
+    const foot = add(
+        ellipsoid(0.19, 0.22, 0.24),
+        mat(C.orange),
+        s * 0.23,
+        -1.75,
+        0.06
+    );
+
+    feet.push({
+        mesh: foot,
+        side: s
+    });
+}
+
+
+// =====================================================
+// 16. CAMERA AND RESIZE
+// =====================================================
+
+monkey.position.y = 0.4;
+
+
+function resizeMonkey() {
+
+    const width = widget.clientWidth;
+    const height = widget.clientHeight;
+
+    if (!width || !height) return;
+
+    camera.aspect = width / height;
+
+    camera.position.set(
+        0,
+        0,
+        Math.max(15.3, 15.3 / camera.aspect)
+    );
+
+    camera.lookAt(0, 0.45, 0);
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(width, height, false);
+}
+
+
+resizeMonkey();
+
+const monkeyObserver = new ResizeObserver(() => {
+    resizeMonkey();
+});
+
+monkeyObserver.observe(widget);
+
+
+// =====================================================
+// 17. DRAG AND DROP + EDGE SNAPPING
+// =====================================================
+
+let offsetX = 0;
+let offsetY = 0;
+
+let isDragging = false;
+
+let hasMoved = false;
+
+let startX = 0;
+let startY = 0;
+
+let snappedSide = 'right';
+
+
+// Start dragging
+
+widget.addEventListener('pointerdown', function(e) {
+
+    if (e.pointerType === 'mouse' && e.button !== 0) {
+        return;
+    }
+
+    const rect = widget.getBoundingClientRect();
+
+    offsetX = e.clientX - rect.left;
+    offsetY = e.clientY - rect.top;
+
+    startX = e.clientX;
+    startY = e.clientY;
+
+    hasMoved = false;
+    isDragging = true;
+
+    widget.classList.add('dragging');
+
+    widget.style.left = rect.left + 'px';
+    widget.style.top = rect.top + 'px';
+
+    widget.style.right = 'auto';
+    widget.style.bottom = 'auto';
+
+    widget.setPointerCapture(e.pointerId);
+
+    e.preventDefault();
+});
+
+
+// Drag movement
+
+widget.addEventListener('pointermove', function(e) {
+
+    if (!isDragging) return;
+
+    if (!widget.hasPointerCapture(e.pointerId)) {
+        return;
+    }
+
+    // Detect actual dragging
+
+    if (
+        Math.hypot(
+            e.clientX - startX,
+            e.clientY - startY
+        ) > 8
+    ) {
+        hasMoved = true;
+    }
+
+    let x = e.clientX - offsetX;
+    let y = e.clientY - offsetY;
+
+    const maxX = Math.max(
+        0,
+        window.innerWidth - widget.offsetWidth
+    );
+
+    const maxY = Math.max(
+        0,
+        window.innerHeight - widget.offsetHeight
+    );
+
+    x = Math.max(0, Math.min(x, maxX));
+    y = Math.max(0, Math.min(y, maxY));
+
+    widget.style.left = x + 'px';
+    widget.style.top = y + 'px';
+});
+
+
+// =====================================================
+// 18. PLAY MONKEY MP3
+// =====================================================
+
+function playMonkeySound() {
+
+    // Separate from website background music
+
+    monkeySound.pause();
+
+    monkeySound.currentTime = 0;
+
+    monkeySound.play().catch(error => {
+
+        console.warn(
+            'Monkey audio playback failed:',
+            error
+        );
+
+    });
+}
+
+
+// =====================================================
+// 19. RELEASE + EDGE SNAP + CLICK SOUND
+// =====================================================
+
+function stopDragging(e, allowSound = true) {
+
+    if (!isDragging) return;
+
+    // Also check final pointer position
+
+    if (
+        Math.hypot(
+            e.clientX - startX,
+            e.clientY - startY
+        ) > 8
+    ) {
+        hasMoved = true;
+    }
+
+    // Only a click, not a drag, plays sound
+
+    const isClick = !hasMoved && allowSound;
+
+    isDragging = false;
+
+    if (widget.hasPointerCapture(e.pointerId)) {
+        widget.releasePointerCapture(e.pointerId);
+    }
+
+    widget.classList.remove('dragging');
+
+    const rect = widget.getBoundingClientRect();
+
+    const monkeyMiddle =
+        rect.left + rect.width / 2;
+
+    const screenMiddle =
+        window.innerWidth / 2;
+
+    let targetX;
+
+    // Snap to nearest edge
+
+    if (monkeyMiddle < screenMiddle) {
+
+        snappedSide = 'left';
+        targetX = 0;
+
+    } else {
+
+        snappedSide = 'right';
+
+        targetX =
+            window.innerWidth - widget.offsetWidth;
+    }
+
+    // Preserve vertical position
+
+    const maxY = Math.max(
+        0,
+        window.innerHeight - widget.offsetHeight
+    );
+
+    const targetY = Math.max(
+        0,
+        Math.min(rect.top, maxY)
+    );
+
+    // Animate to edge
+
+    widget.style.left = targetX + 'px';
+    widget.style.top = targetY + 'px';
+
+    // Play sound only when clicked
+
+    if (isClick) {
+        playMonkeySound();
+    }
+}
+
+
+// Pointer events
+
+widget.addEventListener('pointerup', function(e) {
+    stopDragging(e, true);
+});
+
+widget.addEventListener('pointercancel', function(e) {
+    stopDragging(e, false);
+});
+
+
+// =====================================================
+// 20. WINDOW RESIZE
+// =====================================================
+
+window.addEventListener('resize', function() {
+
+    if (isDragging) return;
+
+    // Preserve initial CSS position before first drag
+
+    if (widget.style.left === '') return;
+
+    const maxX = Math.max(
+        0,
+        window.innerWidth - widget.offsetWidth
+    );
+
+    const maxY = Math.max(
+        0,
+        window.innerHeight - widget.offsetHeight
+    );
+
+    const currentY =
+        parseFloat(widget.style.top) || 0;
+
+    const targetX =
+        snappedSide === 'left' ? 0 : maxX;
+
+    const targetY = Math.min(
+        Math.max(0, currentY),
+        maxY
+    );
+
+    widget.style.left = targetX + 'px';
+    widget.style.top = targetY + 'px';
+});
+
+
+// =====================================================
+// 21. RANDOM SAD EXPRESSION
+// =====================================================
+
+const animationClock = new THREE.Clock();
+
+let isSad = false;
+
+let sadUntil = 0;
+
+// First appearance after 12-22 seconds
+
+let nextSadAt =
+    12 + Math.random() * 10;
+
+
+// =====================================================
+// 22. MONKEY ANIMATIONS
+// =====================================================
+
+renderer.setAnimationLoop(() => {
+
+    const time = animationClock.getElapsedTime();
+
+    const t = time * 1000;
+
+
+    // ======================================
+    // BODY BOUNCING
+    // ======================================
+
+    monkey.position.y =
+        0.4 + Math.abs(Math.sin(time * 2.2)) * 0.035;
+
+
+    // ======================================
+    // BODY BREATHING
+    // ======================================
+
+    const breathing =
+        Math.sin(time * 1.5) * 0.008;
+
+    monkey.scale.y = 1 + breathing;
+
+
+    // ======================================
+    // BODY SWAYING
+    // ======================================
+
+    monkey.rotation.x = 0;
+
+    // Always face the visitor
+
+    monkey.rotation.y = 0;
+
+    monkey.rotation.z =
+        Math.sin(time * 1.1) * 0.018;
+
+
+    // ======================================
+    // LEFT HAND MOVEMENT
+    // ======================================
+
+    arms[-1].rotation.z =
+        -0.6 + Math.sin(time * 1.5) * 0.08;
+
+
+    // ======================================
+    // RIGHT HAND WAVING
+    // ======================================
+
+    const waveCycle = t % 8000;
+
+    let wave = 0;
+
+    if (waveCycle > 4000 && waveCycle < 6500) {
+
+        const progress =
+            (waveCycle - 4000) / 2500;
+
+        const envelope =
+            Math.sin(progress * Math.PI);
+
+        wave =
+            Math.sin(progress * Math.PI * 6) *
+            0.7 *
+            envelope;
+    }
+
+    arms[1].rotation.z = 0.6 + wave;
+
+
+    // ======================================
+    // FOOT MOVEMENT
+    // ======================================
+
+    feet.forEach(foot => {
+
+        const phase =
+            foot.side === 1 ? Math.PI : 0;
+
+        const step =
+            Math.sin(time * 2.5 + phase);
+
+        foot.mesh.position.y =
+            -1.75 + Math.max(0, step) * 0.025;
+
+        foot.mesh.rotation.z =
+            step * 0.045;
+    });
+
+
+    // ======================================
+    // RANDOM SAD FACE
+    // ======================================
+
+    if (!isSad && time >= nextSadAt) {
+
+        isSad = true;
+
+        // Keep sad expression for 3 seconds
+
+        sadUntil = time + 3;
+
+        headMaterial.map = sadFaceTex;
+
+        headMaterial.needsUpdate = true;
+    }
+
+
+    // ======================================
+    // RESTORE NORMAL FACE
+    // ======================================
+
+    if (isSad && time >= sadUntil) {
+
+        isSad = false;
+
+        headMaterial.map = faceTex;
+
+        headMaterial.needsUpdate = true;
+
+        // Next appearance after 18-40 seconds
+
+        nextSadAt =
+            time + 18 + Math.random() * 22;
+    }
+
+
+    // ======================================
+    // RENDER
+    // ======================================
+
+    renderer.render(scene, camera);
+
+});
+
+
+// =====================================================
+// END OF 3D MONKEY DESKTOP PET
+// =====================================================
+
+</script>
+
+
 
 </body>
 
