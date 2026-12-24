@@ -2572,7 +2572,6 @@ const monkeyObserver = new ResizeObserver(() => {
 monkeyObserver.observe(widget);
 
 
-
 // =====================================================
 // 17. DRAG AND DROP + EDGE SNAPPING
 // =====================================================
@@ -2582,6 +2581,7 @@ let offsetY = 0;
 
 let isDragging = false;
 let hasMoved = false;
+let suppressClick = false;
 
 let startX = 0;
 let startY = 0;
@@ -2589,58 +2589,20 @@ let startY = 0;
 let activePointerId = null;
 let snappedSide = 'right';
 
-let dragThreshold = 8;
+const DRAG_THRESHOLD = 8;
 
 
-// =====================================================
-// 18. PLAY MONKEY MP3
-// =====================================================
-
-function playMonkeySound() {
-
-    monkeySound.pause();
-
-    try {
-        monkeySound.currentTime = 0;
-    } catch (error) {}
-
-    const playPromise = monkeySound.play();
-
-    if (playPromise !== undefined) {
-        playPromise.catch(error => {
-            console.warn(
-                'Monkey audio playback failed:',
-                error
-            );
-        });
-    }
-}
-
-
-// Stop sound when the interaction becomes a drag
-
-function stopMonkeySound() {
-
-    monkeySound.pause();
-
-    try {
-        monkeySound.currentTime = 0;
-    } catch (error) {}
-}
-
-
-// =====================================================
-// 19. POINTER EVENTS + EDGE SNAP
-// =====================================================
-
-
-// Start pressing the monkey
+// Start dragging
 
 widget.addEventListener('pointerdown', function(e) {
 
     if (e.pointerType === 'mouse' && e.button !== 0) {
         return;
     }
+
+    // Reset click state for a new interaction
+    hasMoved = false;
+    suppressClick = false;
 
     const rect = widget.getBoundingClientRect();
 
@@ -2650,14 +2612,7 @@ widget.addEventListener('pointerdown', function(e) {
     startX = e.clientX;
     startY = e.clientY;
 
-    // Touch fingers naturally move slightly more than a mouse.
-    // Use a larger threshold on mobile to avoid accidental drags.
-
-    dragThreshold = e.pointerType === 'touch' ? 14 : 8;
-
-    hasMoved = false;
     isDragging = true;
-
     activePointerId = e.pointerId;
 
     widget.classList.add('dragging');
@@ -2668,26 +2623,17 @@ widget.addEventListener('pointerdown', function(e) {
     widget.style.right = 'auto';
     widget.style.bottom = 'auto';
 
-    // IMPORTANT:
-    // Start audio directly inside the user's press gesture.
-    // This is more reliable on mobile browsers.
-
-    playMonkeySound();
-
     try {
         widget.setPointerCapture(e.pointerId);
     } catch (error) {
-        console.warn('Pointer capture failed:', error);
+        console.warn('Pointer capture unavailable:', error);
     }
 
-    if (e.cancelable) {
-        e.preventDefault();
-    }
-
-}, { passive: false });
+    e.preventDefault();
+});
 
 
-// Move the monkey
+// Drag movement
 
 widget.addEventListener('pointermove', function(e) {
 
@@ -2695,20 +2641,14 @@ widget.addEventListener('pointermove', function(e) {
         return;
     }
 
-    const distance = Math.hypot(
-        e.clientX - startX,
-        e.clientY - startY
-    );
-
-    // Detect dragging
-
-    if (!hasMoved && distance > dragThreshold) {
-
+    if (
+        Math.hypot(
+            e.clientX - startX,
+            e.clientY - startY
+        ) > DRAG_THRESHOLD
+    ) {
         hasMoved = true;
-
-        // Stop the sound because this is a drag, not a tap
-
-        stopMonkeySound();
+        suppressClick = true;
     }
 
     if (!hasMoved) return;
@@ -2732,34 +2672,57 @@ widget.addEventListener('pointermove', function(e) {
     widget.style.left = x + 'px';
     widget.style.top = y + 'px';
 
-    if (e.cancelable) {
-        e.preventDefault();
+    e.preventDefault();
+});
+
+
+// =====================================================
+// 18. PLAY MONKEY MP3
+// =====================================================
+
+function playMonkeySound() {
+
+    // Independent from website background music
+
+    monkeySound.pause();
+
+    try {
+        monkeySound.currentTime = 0;
+    } catch (error) {}
+
+    const playPromise = monkeySound.play();
+
+    if (playPromise !== undefined) {
+
+        playPromise.catch(error => {
+            console.warn(
+                'Monkey audio playback failed:',
+                error
+            );
+        });
     }
+}
 
-}, { passive: false });
 
-
-// Finish dragging and snap to the nearest edge
+// =====================================================
+// 19. RELEASE + EDGE SNAP
+// =====================================================
 
 function stopDragging(e, allowSnap = true) {
 
     if (!isDragging) return;
 
-    if (
-        e &&
-        Number.isFinite(e.clientX) &&
-        Number.isFinite(e.clientY)
-    ) {
+    if (e && Number.isFinite(e.clientX) &&
+        Number.isFinite(e.clientY)) {
 
-        const distance = Math.hypot(
-            e.clientX - startX,
-            e.clientY - startY
-        );
-
-        if (!hasMoved && distance > dragThreshold) {
-
+        if (
+            Math.hypot(
+                e.clientX - startX,
+                e.clientY - startY
+            ) > DRAG_THRESHOLD
+        ) {
             hasMoved = true;
-            stopMonkeySound();
+            suppressClick = true;
         }
     }
 
@@ -2835,7 +2798,7 @@ widget.addEventListener('pointercancel', function(e) {
 
     if (e.pointerId !== activePointerId) return;
 
-    stopMonkeySound();
+    suppressClick = true;
     stopDragging(e, true);
 });
 
@@ -2848,14 +2811,22 @@ widget.addEventListener('lostpointercapture', function(e) {
         return;
     }
 
-    stopMonkeySound();
+    suppressClick = true;
     stopDragging(e, true);
 });
 
 
-// =====================================================
-// END OF DRAG AND SOUND FUNCTIONS
-// =====================================================
+// Actual click event: better mobile audio compatibility
+
+widget.addEventListener('click', function(e) {
+
+    if (suppressClick) {
+        suppressClick = false;
+        return;
+    }
+
+    playMonkeySound();
+});
 
 
 // =====================================================
