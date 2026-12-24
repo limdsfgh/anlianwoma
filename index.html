@@ -1835,10 +1835,11 @@
 
 
 
+
 <!-- =====================================================
      3D MONKEY DESKTOP PET
-     Draggable + Edge Snapping + Animations
-     Random Sad Face + Independent MP3 Sound
+     Mobile Friendly + Drag + Edge Snapping
+     Animations + Random Sad Face + Independent MP3
 ===================================================== -->
 
 <style>
@@ -1848,15 +1849,16 @@
     bottom: 0;
     width: 200px;
     height: 240px;
-    z-index: 9998;
+    z-index: 999999;
 
     pointer-events: auto;
     cursor: grab;
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
+    -webkit-touch-callout: none;
 
-    transition: left 0.45s ease-out;
+    transition: left 0.45s ease-out, top 0.45s ease-out;
 }
 
 #monkey-widget canvas {
@@ -1864,6 +1866,7 @@
     width: 100%;
     height: 100%;
     touch-action: none;
+    pointer-events: auto;
 }
 
 #monkey-widget.dragging {
@@ -1879,20 +1882,15 @@
 }
 </style>
 
-
-<!-- Monkey Display Area -->
-
 <div id="monkey-widget"></div>
 
-
 <!-- Independent Monkey Sound -->
-
 <audio
     id="monkeySound"
     src="duck.mp3"
-    preload="auto">
+    preload="auto"
+    playsinline>
 </audio>
-
 
 <script type="module">
 
@@ -1921,20 +1919,15 @@ const C = {
 // =====================================================
 
 const widget = document.getElementById('monkey-widget');
-
 const monkeySound = document.getElementById('monkeySound');
 
 monkeySound.volume = 0.8;
 monkeySound.loop = false;
 
-
 const scene = new THREE.Scene();
 
 const camera = new THREE.PerspectiveCamera(
-    15,
-    1,
-    0.1,
-    100
+    15, 1, 0.1, 100
 );
 
 const renderer = new THREE.WebGLRenderer({
@@ -1947,6 +1940,9 @@ renderer.setPixelRatio(
 );
 
 renderer.setClearColor(0x000000, 0);
+
+renderer.domElement.style.touchAction = 'none';
+renderer.domElement.style.display = 'block';
 
 widget.appendChild(renderer.domElement);
 
@@ -1969,7 +1965,6 @@ const sun = new THREE.DirectionalLight(
 );
 
 sun.position.set(3, 4, 5);
-
 scene.add(sun);
 
 
@@ -1978,7 +1973,6 @@ scene.add(sun);
 // =====================================================
 
 const monkey = new THREE.Group();
-
 scene.add(monkey);
 
 const mat = color =>
@@ -2025,16 +2019,12 @@ function add(geo, material, x, y, z, edge = 0.035) {
     }
 
     monkey.add(mesh);
-
     return mesh;
 }
 
-
 const ellipsoid = (rx, ry, rz) =>
     new THREE.SphereGeometry(1, 64, 48).scale(
-        rx,
-        ry,
-        rz
+        rx, ry, rz
     );
 
 
@@ -2093,16 +2083,13 @@ function oval(ctx, x, y, rx, ry, color) {
     ctx.fill();
 }
 
-
 function curve(ctx, x1, y1, cx, cy, x2, y2, w = 3.5) {
 
     ctx.beginPath();
-
     ctx.moveTo(x1, y1);
 
     ctx.quadraticCurveTo(
-        cx, cy,
-        x2, y2
+        cx, cy, x2, y2
     );
 
     ctx.strokeStyle = C.line;
@@ -2128,14 +2115,8 @@ g.translate(-127, -72);
 g.lineCap = 'round';
 g.lineJoin = 'round';
 
-
-// Orange background
-
 g.fillStyle = C.orange;
 g.fillRect(127, 72, 291, 216);
-
-
-// Cream face
 
 g.beginPath();
 
@@ -2152,14 +2133,8 @@ g.strokeStyle = C.line;
 g.lineWidth = 4.5;
 g.stroke();
 
-
-// Cheeks
-
 oval(g, 206, 225, 21, 20, C.blush);
 oval(g, 337, 225, 21, 20, C.blush);
-
-
-// Eyes and eyelashes
 
 for (const x of [210, 332]) {
 
@@ -2170,20 +2145,11 @@ for (const x of [210, 332]) {
     curve(g, x + 7, 186, x + 10, 182, x + 11, 178);
 }
 
-
-// Nose
-
 oval(g, 271, 202, 9.5, 8.5, C.blush);
-
-
-// Mouth
 
 curve(g, 262, 224, 271, 215, 280, 224, 5.5);
 curve(g, 263, 233, 271, 233, 279, 233, 5.5);
 curve(g, 262, 242, 271, 252, 280, 242, 5.5);
-
-
-// Normal face texture
 
 const faceTex = new THREE.CanvasTexture(cv);
 
@@ -2208,14 +2174,8 @@ sg.translate(-127, -72);
 sg.lineCap = 'round';
 sg.lineJoin = 'round';
 
-
-// Orange background
-
 sg.fillStyle = C.orange;
 sg.fillRect(127, 72, 291, 216);
-
-
-// Cream face
 
 sg.beginPath();
 
@@ -2232,14 +2192,8 @@ sg.strokeStyle = C.line;
 sg.lineWidth = 4.5;
 sg.stroke();
 
-
-// Sad cheeks
-
 oval(sg, 206, 225, 21, 20, C.blush);
 oval(sg, 337, 225, 21, 20, C.blush);
-
-
-// Sad eyebrows
 
 sg.strokeStyle = C.line;
 sg.lineWidth = 7;
@@ -2254,14 +2208,8 @@ sg.moveTo(304, 157);
 sg.quadraticCurveTo(318, 168, 340, 169);
 sg.stroke();
 
-
-// Sad eyes
-
 oval(sg, 210, 197, 13, 15, C.eye);
 oval(sg, 332, 197, 13, 15, C.eye);
-
-
-// Blue tears
 
 sg.fillStyle = '#bceaff';
 
@@ -2272,9 +2220,6 @@ sg.fill();
 sg.beginPath();
 sg.ellipse(329, 225, 9, 15, -0.3, 0, Math.PI * 2);
 sg.fill();
-
-
-// Tear outlines
 
 sg.strokeStyle = C.line;
 sg.lineWidth = 3;
@@ -2287,18 +2232,11 @@ sg.beginPath();
 sg.ellipse(329, 225, 9, 15, -0.3, 0, Math.PI * 2);
 sg.stroke();
 
-
-// Nose
-
 oval(sg, 271, 202, 9.5, 8.5, C.blush);
-
-
-// Pouting mouth
 
 sg.beginPath();
 
 sg.moveTo(246, 239);
-
 sg.bezierCurveTo(249, 224, 263, 225, 271, 232);
 sg.bezierCurveTo(281, 224, 295, 225, 298, 239);
 sg.bezierCurveTo(302, 252, 287, 253, 278, 247);
@@ -2313,9 +2251,6 @@ sg.fill();
 sg.strokeStyle = C.line;
 sg.lineWidth = 5;
 sg.stroke();
-
-
-// Sad face texture
 
 const sadFaceTex = new THREE.CanvasTexture(sadCanvas);
 
@@ -2337,7 +2272,6 @@ const full = (v, r) =>
     Math.pow(Math.abs(v / r), 0.9) *
     r;
 
-
 for (let i = 0; i < p.count; i++) {
 
     p.setXY(
@@ -2348,7 +2282,6 @@ for (let i = 0; i < p.count; i++) {
 }
 
 headGeo.computeVertexNormals();
-
 
 for (let i = 0; i < p.count; i++) {
 
@@ -2366,19 +2299,11 @@ for (let i = 0; i < p.count; i++) {
     }
 }
 
-
-// Keep head material reference for expression changes
-
 const headMaterial = new THREE.MeshLambertMaterial({
     map: faceTex
 });
 
-add(
-    headGeo,
-    headMaterial,
-    0, 0, 0,
-    0.045
-);
+add(headGeo, headMaterial, 0, 0, 0, 0.045);
 
 
 // =====================================================
@@ -2405,11 +2330,9 @@ for (const s of [-1, 1]) {
 const flower = new THREE.Group();
 
 flower.position.set(0.71, 0.49, 1.14);
-
 flower.lookAt(1.1, 1.1, 2.5);
 
 monkey.add(flower);
-
 
 const petal = (x, y, r, color, z, edge) => {
 
@@ -2422,7 +2345,6 @@ const petal = (x, y, r, color, z, edge) => {
 
     flower.add(m);
 };
-
 
 for (let i = 0; i < 5; i++) {
 
@@ -2452,17 +2374,11 @@ const cyl = (top, bottom, h) =>
         top, bottom, h, 48
     ).scale(1, 1, 0.75);
 
-
-// Shirt
-
 add(
     cyl(0.34, 0.42, 0.4),
     mat(C.white),
     0, -1.13, 0
 );
-
-
-// Skirt
 
 add(
     cyl(0.43, 0.57, 0.36),
@@ -2491,12 +2407,7 @@ function flat(points, color, z) {
         }
     );
 
-    const m = add(
-        geo,
-        mat(color),
-        0, 0, z,
-        0
-    );
+    const m = add(geo, mat(color), 0, 0, z, 0);
 
     m.add(
         new THREE.LineSegments(
@@ -2507,9 +2418,6 @@ function flat(points, color, z) {
         )
     );
 }
-
-
-// Collar
 
 for (const s of [-1, 1]) {
 
@@ -2523,9 +2431,6 @@ for (const s of [-1, 1]) {
         0.33
     );
 }
-
-
-// Tie
 
 flat(
     [
@@ -2548,7 +2453,6 @@ flat(
 
 const arms = {};
 const feet = [];
-
 
 function addToGroup(parent, geo, material, x, y, z, edge = 0.035) {
 
@@ -2576,12 +2480,8 @@ function addToGroup(parent, geo, material, x, y, z, edge = 0.035) {
     }
 
     parent.add(mesh);
-
     return mesh;
 }
-
-
-// Movable arms
 
 for (const s of [-1, 1]) {
 
@@ -2619,11 +2519,7 @@ for (const s of [-1, 1]) {
     );
 
     arm.rotation.z = baseAngle;
-
     arms[s] = arm;
-
-
-    // Feet
 
     const foot = add(
         ellipsoid(0.19, 0.22, 0.24),
@@ -2646,7 +2542,6 @@ for (const s of [-1, 1]) {
 
 monkey.position.y = 0.4;
 
-
 function resizeMonkey() {
 
     const width = widget.clientWidth;
@@ -2663,12 +2558,10 @@ function resizeMonkey() {
     );
 
     camera.lookAt(0, 0.45, 0);
-
     camera.updateProjectionMatrix();
 
     renderer.setSize(width, height, false);
 }
-
 
 resizeMonkey();
 
@@ -2687,13 +2580,16 @@ let offsetX = 0;
 let offsetY = 0;
 
 let isDragging = false;
-
 let hasMoved = false;
+let suppressClick = false;
 
 let startX = 0;
 let startY = 0;
 
+let activePointerId = null;
 let snappedSide = 'right';
+
+const DRAG_THRESHOLD = 8;
 
 
 // Start dragging
@@ -2704,6 +2600,10 @@ widget.addEventListener('pointerdown', function(e) {
         return;
     }
 
+    // Reset click state for a new interaction
+    hasMoved = false;
+    suppressClick = false;
+
     const rect = widget.getBoundingClientRect();
 
     offsetX = e.clientX - rect.left;
@@ -2712,8 +2612,8 @@ widget.addEventListener('pointerdown', function(e) {
     startX = e.clientX;
     startY = e.clientY;
 
-    hasMoved = false;
     isDragging = true;
+    activePointerId = e.pointerId;
 
     widget.classList.add('dragging');
 
@@ -2723,7 +2623,11 @@ widget.addEventListener('pointerdown', function(e) {
     widget.style.right = 'auto';
     widget.style.bottom = 'auto';
 
-    widget.setPointerCapture(e.pointerId);
+    try {
+        widget.setPointerCapture(e.pointerId);
+    } catch (error) {
+        console.warn('Pointer capture unavailable:', error);
+    }
 
     e.preventDefault();
 });
@@ -2733,22 +2637,21 @@ widget.addEventListener('pointerdown', function(e) {
 
 widget.addEventListener('pointermove', function(e) {
 
-    if (!isDragging) return;
-
-    if (!widget.hasPointerCapture(e.pointerId)) {
+    if (!isDragging || e.pointerId !== activePointerId) {
         return;
     }
-
-    // Detect actual dragging
 
     if (
         Math.hypot(
             e.clientX - startX,
             e.clientY - startY
-        ) > 8
+        ) > DRAG_THRESHOLD
     ) {
         hasMoved = true;
+        suppressClick = true;
     }
+
+    if (!hasMoved) return;
 
     let x = e.clientX - offsetX;
     let y = e.clientY - offsetY;
@@ -2768,6 +2671,8 @@ widget.addEventListener('pointermove', function(e) {
 
     widget.style.left = x + 'px';
     widget.style.top = y + 'px';
+
+    e.preventDefault();
 });
 
 
@@ -2777,53 +2682,67 @@ widget.addEventListener('pointermove', function(e) {
 
 function playMonkeySound() {
 
-    // Separate from website background music
+    // Independent from website background music
 
     monkeySound.pause();
 
-    monkeySound.currentTime = 0;
+    try {
+        monkeySound.currentTime = 0;
+    } catch (error) {}
 
-    monkeySound.play().catch(error => {
+    const playPromise = monkeySound.play();
 
-        console.warn(
-            'Monkey audio playback failed:',
-            error
-        );
+    if (playPromise !== undefined) {
 
-    });
+        playPromise.catch(error => {
+            console.warn(
+                'Monkey audio playback failed:',
+                error
+            );
+        });
+    }
 }
 
 
 // =====================================================
-// 19. RELEASE + EDGE SNAP + CLICK SOUND
+// 19. RELEASE + EDGE SNAP
 // =====================================================
 
-function stopDragging(e, allowSound = true) {
+function stopDragging(e, allowSnap = true) {
 
     if (!isDragging) return;
 
-    // Also check final pointer position
+    if (e && Number.isFinite(e.clientX) &&
+        Number.isFinite(e.clientY)) {
 
-    if (
-        Math.hypot(
-            e.clientX - startX,
-            e.clientY - startY
-        ) > 8
-    ) {
-        hasMoved = true;
+        if (
+            Math.hypot(
+                e.clientX - startX,
+                e.clientY - startY
+            ) > DRAG_THRESHOLD
+        ) {
+            hasMoved = true;
+            suppressClick = true;
+        }
     }
-
-    // Only a click, not a drag, plays sound
-
-    const isClick = !hasMoved && allowSound;
 
     isDragging = false;
 
-    if (widget.hasPointerCapture(e.pointerId)) {
-        widget.releasePointerCapture(e.pointerId);
-    }
+    const pointerId = activePointerId;
+    activePointerId = null;
 
     widget.classList.remove('dragging');
+
+    if (
+        pointerId !== null &&
+        widget.hasPointerCapture(pointerId)
+    ) {
+        try {
+            widget.releasePointerCapture(pointerId);
+        } catch (error) {}
+    }
+
+    if (!allowSnap) return;
 
     const rect = widget.getBoundingClientRect();
 
@@ -2834,8 +2753,6 @@ function stopDragging(e, allowSound = true) {
         window.innerWidth / 2;
 
     let targetX;
-
-    // Snap to nearest edge
 
     if (monkeyMiddle < screenMiddle) {
 
@@ -2850,8 +2767,6 @@ function stopDragging(e, allowSound = true) {
             window.innerWidth - widget.offsetWidth;
     }
 
-    // Preserve vertical position
-
     const maxY = Math.max(
         0,
         window.innerHeight - widget.offsetHeight
@@ -2862,27 +2777,55 @@ function stopDragging(e, allowSound = true) {
         Math.min(rect.top, maxY)
     );
 
-    // Animate to edge
-
     widget.style.left = targetX + 'px';
     widget.style.top = targetY + 'px';
-
-    // Play sound only when clicked
-
-    if (isClick) {
-        playMonkeySound();
-    }
 }
 
 
-// Pointer events
+// Pointer up
 
 widget.addEventListener('pointerup', function(e) {
+
+    if (e.pointerId !== activePointerId) return;
+
     stopDragging(e, true);
 });
 
+
+// Pointer cancel
+
 widget.addEventListener('pointercancel', function(e) {
-    stopDragging(e, false);
+
+    if (e.pointerId !== activePointerId) return;
+
+    suppressClick = true;
+    stopDragging(e, true);
+});
+
+
+// Lost pointer capture
+
+widget.addEventListener('lostpointercapture', function(e) {
+
+    if (!isDragging || e.pointerId !== activePointerId) {
+        return;
+    }
+
+    suppressClick = true;
+    stopDragging(e, true);
+});
+
+
+// Actual click event: better mobile audio compatibility
+
+widget.addEventListener('click', function(e) {
+
+    if (suppressClick) {
+        suppressClick = false;
+        return;
+    }
+
+    playMonkeySound();
 });
 
 
@@ -2893,8 +2836,6 @@ widget.addEventListener('pointercancel', function(e) {
 window.addEventListener('resize', function() {
 
     if (isDragging) return;
-
-    // Preserve initial CSS position before first drag
 
     if (widget.style.left === '') return;
 
@@ -2931,10 +2872,7 @@ window.addEventListener('resize', function() {
 const animationClock = new THREE.Clock();
 
 let isSad = false;
-
 let sadUntil = 0;
-
-// First appearance after 12-22 seconds
 
 let nextSadAt =
     12 + Math.random() * 10;
@@ -2947,21 +2885,16 @@ let nextSadAt =
 renderer.setAnimationLoop(() => {
 
     const time = animationClock.getElapsedTime();
-
     const t = time * 1000;
 
 
-    // ======================================
     // BODY BOUNCING
-    // ======================================
 
     monkey.position.y =
         0.4 + Math.abs(Math.sin(time * 2.2)) * 0.035;
 
 
-    // ======================================
     // BODY BREATHING
-    // ======================================
 
     const breathing =
         Math.sin(time * 1.5) * 0.008;
@@ -2969,31 +2902,22 @@ renderer.setAnimationLoop(() => {
     monkey.scale.y = 1 + breathing;
 
 
-    // ======================================
     // BODY SWAYING
-    // ======================================
 
     monkey.rotation.x = 0;
-
-    // Always face the visitor
-
     monkey.rotation.y = 0;
 
     monkey.rotation.z =
         Math.sin(time * 1.1) * 0.018;
 
 
-    // ======================================
     // LEFT HAND MOVEMENT
-    // ======================================
 
     arms[-1].rotation.z =
         -0.6 + Math.sin(time * 1.5) * 0.08;
 
 
-    // ======================================
     // RIGHT HAND WAVING
-    // ======================================
 
     const waveCycle = t % 8000;
 
@@ -3016,9 +2940,7 @@ renderer.setAnimationLoop(() => {
     arms[1].rotation.z = 0.6 + wave;
 
 
-    // ======================================
     // FOOT MOVEMENT
-    // ======================================
 
     feet.forEach(foot => {
 
@@ -3036,46 +2958,34 @@ renderer.setAnimationLoop(() => {
     });
 
 
-    // ======================================
     // RANDOM SAD FACE
-    // ======================================
 
     if (!isSad && time >= nextSadAt) {
 
         isSad = true;
 
-        // Keep sad expression for 3 seconds
-
         sadUntil = time + 3;
 
         headMaterial.map = sadFaceTex;
-
         headMaterial.needsUpdate = true;
     }
 
 
-    // ======================================
     // RESTORE NORMAL FACE
-    // ======================================
 
     if (isSad && time >= sadUntil) {
 
         isSad = false;
 
         headMaterial.map = faceTex;
-
         headMaterial.needsUpdate = true;
-
-        // Next appearance after 18-40 seconds
 
         nextSadAt =
             time + 18 + Math.random() * 22;
     }
 
 
-    // ======================================
     // RENDER
-    // ======================================
 
     renderer.render(scene, camera);
 
@@ -3087,6 +2997,7 @@ renderer.setAnimationLoop(() => {
 // =====================================================
 
 </script>
+
 
 
 
